@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F4F4F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Budgetarian '27</title>
   <style>
     :root {
@@ -11,7 +13,7 @@
       --bg-glow: radial-gradient(circle at 85% 8%, #E6E7EC 0%, transparent 45%),
                  radial-gradient(circle at 12% 30%, #ECECEF 0%, transparent 50%),
                  #F4F4F6;
-      --card: rgba(255, 255, 255, 0.86);
+      --card: rgba(255, 255, 255, 0.9);
       --card-solid: #FFFFFF;
       --surface: #EAECEF;
       --chrome: linear-gradient(145deg, #FFFFFF 0%, #E5E7EB 48%, #D1D5DB 100%);
@@ -29,18 +31,20 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
       overflow-x: hidden;
       min-height: 100dvh;
+      -webkit-text-size-adjust: 100%;
     }
-    body { padding-bottom: 112px; }
+    body { padding-bottom: 118px; }
 
     button, .pill-btn, .m-pill, .chip, .nav-btn, .fab {
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
       cursor: pointer;
+      font-family: inherit;
     }
     button:active, .pill-btn:active, .m-pill:active, .chip:active, .nav-btn:active, .fab:active {
-      transform: scale(0.96);
-      opacity: 0.85;
+      transform: scale(0.97);
+      opacity: 0.88;
     }
 
     .app { width: 100%; max-width: 500px; margin: 0 auto; }
@@ -49,15 +53,15 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(244, 244, 246, 0.82);
+      background: rgba(244, 244, 246, 0.86);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       padding: 14px 16px 10px;
       border-bottom: 1px solid var(--line);
     }
     .top-row { display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; }
-    .sub { font-size: 0.75rem; color: var(--muted); }
+    .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.03em; }
+    .sub { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .pill-btn {
       background: var(--chrome);
       color: var(--ink);
@@ -65,7 +69,8 @@
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     }
 
@@ -84,7 +89,7 @@
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
       flex: 0 0 auto;
     }
     .m-pill.active {
@@ -112,22 +117,24 @@
       box-shadow: 0 10px 28px rgba(17, 17, 17, 0.07), inset 0 1px 0 #FFFFFF;
     }
     .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .hero-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
-    .hero-val { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .hero-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
+    .hero-val { font-size: 2.05rem; font-weight: 700; letter-spacing: -0.035em; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
     .hero-badge {
       display: inline-block;
       background: var(--ink);
       color: #FFFFFF;
       font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 9px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 4px 10px;
       border-radius: 999px;
+      font-variant-numeric: tabular-nums;
     }
-    .gauge-wrap { text-align: right; min-width: 118px; }
+    .gauge-wrap { text-align: right; min-width: 112px; }
 
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kpi-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 1.22rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+    .kpi-val { font-size: 1.2rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.025em; }
 
     .quick-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .quick-strip::-webkit-scrollbar { display: none; }
@@ -138,23 +145,45 @@
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
       flex: 0 0 auto;
     }
 
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .sec-title { font-size: 0.96rem; font-weight: 800; letter-spacing: -0.015em; }
-    .sec-note { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .sec-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sec-note { font-size: 0.75rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .seg-mini {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .seg-mini button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .seg-mini button.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
 
     .bar-item { margin-bottom: 12px; }
     .bar-item:last-child { margin-bottom: 0; }
-    .bar-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
     .track { height: 7px; background: var(--surface); border-radius: 999px; overflow: hidden; }
     .fill { height: 100%; background: var(--ink); border-radius: 999px; transition: width 0.2s ease; }
     .fill.soft { background: #6B7280; }
 
     .filters { display: flex; gap: 8px; }
+    /* 16px minimum stops iOS Safari auto-zoom on focus */
     input, select {
       width: 100%;
       background: var(--card-solid);
@@ -162,7 +191,8 @@
       border: 1px solid var(--line-strong);
       border-radius: 13px;
       padding: 11px 12px;
-      font-size: 0.95rem;
+      font-size: 16px;
+      font-family: inherit;
     }
 
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
@@ -176,22 +206,39 @@
       border-radius: 16px;
       padding: 12px 14px;
     }
-    .tx-title { font-size: 0.9rem; font-weight: 700; }
+    .tx-title { font-size: 0.9rem; font-weight: 600; letter-spacing: -0.015em; }
     .tx-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .tx-amt { font-weight: 800; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .tx-amt { font-weight: 700; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
     .tx-amt.muted { color: var(--muted); }
     .del-btn { background: none; border: none; color: var(--muted); font-size: 0.72rem; padding: 2px 0 0; }
 
-    .goal-row { display: flex; gap: 8px; margin-top: 8px; }
-    .goal-row input { padding: 8px 10px; font-size: 0.88rem; }
+    .goal-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+    .goal-row input { padding: 9px 11px; }
+    .goal-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .goal-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--ink);
+    }
+
     .btn {
       background: var(--ink);
       color: #FFFFFF;
       border: none;
       border-radius: 13px;
       padding: 12px 14px;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.92rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
     }
     .btn.chrome {
       background: var(--chrome);
@@ -199,7 +246,7 @@
       border: 1px solid var(--line-strong);
     }
 
-    /* Floating brushed-metal bottom nav (NexBank style) */
+    /* Centered floating brushed-metal dock */
     .bottom-dock {
       position: fixed;
       left: 14px;
@@ -208,27 +255,31 @@
       z-index: 30;
       max-width: 472px;
       margin: 0 auto;
-      background: linear-gradient(145deg, rgba(255,255,255,0.9) 0%, rgba(226,228,233,0.92) 55%, rgba(209,213,219,0.95) 100%);
+      background: linear-gradient(145deg, rgba(255,255,255,0.92) 0%, rgba(226,228,233,0.94) 55%, rgba(209,213,219,0.96) 100%);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       box-shadow: 0 12px 32px rgba(17, 17, 17, 0.16), inset 0 1px 0 #FFFFFF;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: 1fr 1fr 52px 1fr 1fr;
       align-items: center;
+      justify-items: center;
     }
     .nav-btn {
+      width: 100%;
       background: none;
       border: none;
-      color: #52525B;
+      color: #6B7280;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
-      font-size: 0.66rem;
-      font-weight: 700;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       padding: 6px 2px;
     }
     .nav-btn.active { color: var(--ink); }
@@ -236,14 +287,15 @@
       width: 48px;
       height: 48px;
       border-radius: 999px;
-      margin: -10px auto 0;
       background: linear-gradient(145deg, #2C2C30 0%, #111111 60%, #000000 100%);
       color: #FFFFFF;
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      font-size: 1.55rem;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      font-size: 1.5rem;
+      line-height: 1;
       font-weight: 400;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
 
@@ -283,13 +335,10 @@
       color: var(--muted);
       padding: 10px;
       border-radius: 10px;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.9rem;
     }
-    .seg button.active {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
+    .seg button.active { background: var(--ink); color: #FFFFFF; }
     .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
@@ -313,10 +362,10 @@
           <div>
             <div class="hero-label">Net Balance</div>
             <div class="hero-val" id="heroNet">QAR 0</div>
-            <span class="hero-badge" id="healthBadge">Score: — / 100</span>
+            <span class="hero-badge" id="paceBadge">Pace: On track</span>
           </div>
           <div class="gauge-wrap">
-            <svg id="healthGauge" width="112" height="68" viewBox="0 0 112 68"></svg>
+            <svg id="paceGauge" width="112" height="68" viewBox="0 0 112 68"></svg>
             <div class="sub" id="heroSafe">Left: QAR 0</div>
           </div>
         </div>
@@ -343,9 +392,9 @@
       <section class="card">
         <div class="sec-head">
           <div class="sec-title">Cashflow Overview</div>
-          <div class="sec-note">2027</div>
+          <div class="sec-note" id="homeCurveNote">2027</div>
         </div>
-        <svg id="areaChartHome" width="100%" height="132" viewBox="0 0 420 132"></svg>
+        <svg id="areaChartHome" width="100%" height="136" viewBox="0 0 420 136"></svg>
       </section>
 
       <section class="card">
@@ -361,10 +410,23 @@
     <section class="view" id="view-charts">
       <div class="card">
         <div class="sec-head">
-          <div class="sec-title">Spending Curve</div>
-          <div class="sec-note" id="curveTotal">QAR 0</div>
+          <div class="sec-title" id="curveTitle">Spending Curve</div>
+          <div class="seg-mini" id="curveMode">
+            <button type="button" class="active" data-mode="expense">Spend</button>
+            <button type="button" data-mode="income">Income</button>
+            <button type="button" data-mode="savings">Savings</button>
+          </div>
         </div>
-        <svg id="areaChartFull" width="100%" height="175" viewBox="0 0 420 175"></svg>
+        <div class="sub" id="curveTotal" style="margin-bottom:6px;">QAR 0</div>
+        <svg id="areaChartFull" width="100%" height="182" viewBox="0 0 420 182"></svg>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title">Savings Progress</div>
+          <div class="sec-note" id="savingsChartTotal">QAR 0</div>
+        </div>
+        <svg id="savingsBarsSvg" width="100%" height="128" viewBox="0 0 420 128"></svg>
       </div>
 
       <div class="card">
@@ -394,6 +456,7 @@
           <div class="sec-title">Savings Goals</div>
           <div class="sec-note" id="goalsTotal">QAR 0</div>
         </div>
+        <svg id="goalsSvg" width="100%" height="110" viewBox="0 0 420 110" style="margin-bottom:10px;"></svg>
         <div id="goalsList"></div>
       </div>
       <div class="card">
@@ -455,7 +518,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "budgetarian_27_mono_v1";
+      var STORAGE_KEY = "budgetarian_27_mono_v2";
       var MONTHS = [
         ["2027-01", "Jan"], ["2027-02", "Feb"], ["2027-03", "Mar"], ["2027-04", "Apr"],
         ["2027-05", "May"], ["2027-06", "Jun"], ["2027-07", "Jul"], ["2027-08", "Aug"],
@@ -465,16 +528,16 @@
       var EXPENSE_CATS = [
         "Housing / Rent", "Utilities & Internet", "Groceries", "Dining Out",
         "Transportation", "Philippines", "Health & Fitness", "Entertainment",
-        "Miscellaneous"
+        "Miscellaneous", "Savings"
       ];
 
-      // Safe placeholder defaults for public GitHub Pages
       var DEFAULTS = {
         activeMonth: "2027-01",
         activeTab: "overview",
+        curveMode: "expense",
         budgets: [
           ["Housing / Rent", 600], ["Utilities & Internet", 100], ["Groceries", 500],
-          ["Dining Out", 250], ["Transportation", 800], ["Philippines", 1000]
+          ["Dining Out", 250], ["Transportation", 800], ["Philippines", 1000], ["Savings", 1500]
         ],
         goals: [
           { id: "ef", name: "Emergency Fund", target: 10000, saved: 0, due: "2027-06-30" },
@@ -526,7 +589,8 @@
         var rows = state.txs.filter(function (t) { return String(t.date || "").indexOf(ym) === 0; });
         var income = rows.reduce(function (s, t) { return s + (Number(t.income) || 0); }, 0);
         var expense = rows.reduce(function (s, t) { return s + (Number(t.expense) || 0); }, 0);
-        return { rows: rows, income: income, expense: expense, net: income - expense };
+        var savings = rows.reduce(function (s, t) { return s + (t.category === "Savings" ? (Number(t.expense) || 0) : 0); }, 0);
+        return { rows: rows, income: income, expense: expense, savings: savings, net: income - expense };
       }
       function syncCats(selected) {
         var list = formType === "income" ? INCOME_CATS : EXPENSE_CATS;
@@ -535,11 +599,10 @@
         }).join("");
       }
 
-      function renderGauge(score) {
-        var clamped = Math.max(0, Math.min(100, score));
-        var svg = document.getElementById("healthGauge");
-        var r = 44, cx = 56, cy = 58;
-        var arcLen = Math.PI * r;
+      function renderGauge(pctLeft) {
+        var clamped = Math.max(0, Math.min(100, pctLeft));
+        var svg = document.getElementById("paceGauge");
+        var r = 44, cx = 56, cy = 58, arcLen = Math.PI * r;
         var dash = (clamped / 100) * arcLen;
         svg.innerHTML =
           '<path d="M ' + (cx - r) + " " + cy + " A " + r + " " + r + " 0 0 1 " + (cx + r) + " " + cy +
@@ -549,31 +612,58 @@
           dash + " " + arcLen + '"/>';
       }
 
-      function renderAreaChart(id, series, height) {
+      function renderAreaChart(id, series, height, activeIdx) {
         var svg = document.getElementById(id);
-        var w = 420, h = height, padX = 16, padTop = 14, padBot = 24;
-        var maxVal = Math.max.apply(null, [100].concat(series.map(function (d) { return d.val; })));
+        var w = 420, h = height, padX = 18, padTop = 18, padBot = 24;
+        var maxVal = Math.max.apply(null, [1].concat(series.map(function (d) { return d.val; })));
         var step = (w - padX * 2) / Math.max(1, series.length - 1);
         var pts = series.map(function (d, i) {
           var x = padX + i * step;
           var y = padTop + (1 - d.val / maxVal) * (h - padTop - padBot);
-          return { x: x, y: y, label: d.label };
+          return { x: x, y: y, label: d.label, val: d.val };
         });
-        var linePath = pts.map(function (p, i) { return (i === 0 ? "M" : "L") + p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+
+        // Smooth cubic bezier curve so months don't look jagged
+        var linePath = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
+        for (var i = 0; i < pts.length - 1; i++) {
+          var p0 = pts[i], p1 = pts[i + 1];
+          var cx = ((p0.x + p1.x) / 2).toFixed(1);
+          linePath += " C" + cx + "," + p0.y.toFixed(1) + " " + cx + "," + p1.y.toFixed(1) + " " + p1.x.toFixed(1) + "," + p1.y.toFixed(1);
+        }
         var areaPath = linePath + " L" + pts[pts.length - 1].x.toFixed(1) + "," + (h - padBot) +
           " L" + pts[0].x.toFixed(1) + "," + (h - padBot) + " Z";
         var gradId = id + "_g";
         var labels = pts.filter(function (_, i) { return i % 2 === 0; }).map(function (p) {
           return '<text x="' + p.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle" fill="#6B7280" font-size="10">' + p.label + "</text>";
         }).join("");
+        var activePt = pts[activeIdx] || pts[0];
+        var marker =
+          '<line x1="' + activePt.x.toFixed(1) + '" y1="' + padTop + '" x2="' + activePt.x.toFixed(1) + '" y2="' + (h - padBot) + '" stroke="rgba(17,17,17,0.18)" stroke-dasharray="3 3"/>' +
+          '<circle cx="' + activePt.x.toFixed(1) + '" cy="' + activePt.y.toFixed(1) + '" r="5" fill="#111111" stroke="#FFFFFF" stroke-width="2"/>';
+
         svg.innerHTML =
           '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0%" stop-color="#111111" stop-opacity="0.22"/>' +
           '<stop offset="100%" stop-color="#111111" stop-opacity="0.01"/>' +
           '</linearGradient></defs>' +
           '<path d="' + areaPath + '" fill="url(#' + gradId + ')"/>' +
-          '<path d="' + linePath + '" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>' +
+          marker +
+          '<path d="' + linePath + '" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/>' +
           labels;
+      }
+
+      function renderSavingsBars(svgId, goals) {
+        var svg = document.getElementById(svgId);
+        var maxT = Math.max.apply(null, [1].concat(goals.map(function (g) { return g.target; })));
+        var barH = 22, gap = 12, padLeft = 98, maxW = 240;
+        svg.innerHTML = goals.map(function (g, i) {
+          var y = 10 + i * (barH + gap);
+          var w = Math.max(4, Math.min(maxW, (g.saved / maxT) * maxW));
+          return '<text x="0" y="' + (y + 15) + '" fill="#111111" font-size="11" font-weight="600">' + g.name.slice(0, 14) + '</text>' +
+            '<rect x="' + padLeft + '" y="' + y + '" width="' + maxW + '" height="' + barH + '" rx="7" fill="#EAECEF"/>' +
+            '<rect x="' + padLeft + '" y="' + y + '" width="' + w + '" height="' + barH + '" rx="7" fill="#111111"/>' +
+            '<text x="420" y="' + (y + 15) + '" text-anchor="end" fill="#6B7280" font-size="10">' + Math.round((g.saved / Math.max(1, g.target)) * 100) + "%</text>";
+        }).join("");
       }
 
       function render() {
@@ -581,6 +671,7 @@
         document.getElementById("view-" + state.activeTab).classList.add("active");
         document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === state.activeTab); });
 
+        var activeIdx = Math.max(0, MONTHS.findIndex(function (m) { return m[0] === state.activeMonth; }));
         document.getElementById("monthBar").innerHTML = MONTHS.map(function (m) {
           return '<button type="button" class="m-pill ' + (state.activeMonth === m[0] ? "active" : "") + '" data-ym="' + m[0] + '">' + m[1] + "</button>";
         }).join("");
@@ -591,11 +682,13 @@
 
         var s = statsFor(state.activeMonth);
         var cap = state.budgets.reduce(function (sum, b) { return sum + (Number(b[1]) || 0); }, 0);
-        var score = cap > 0 ? Math.round(Math.max(0, Math.min(100, (1 - s.expense / cap) * 100))) : 100;
+        var left = Math.max(0, cap - s.expense);
+        var pctLeft = cap > 0 ? (left / cap) * 100 : 100;
+        var paceText = s.expense > cap ? "Over cap" : pctLeft >= 40 ? "On track" : "Tight";
         document.getElementById("heroNet").textContent = fmt(s.net);
-        document.getElementById("heroSafe").textContent = "Left: " + fmt(Math.max(0, cap - s.expense));
-        document.getElementById("healthBadge").textContent = "Health: " + score + " / 100";
-        renderGauge(score);
+        document.getElementById("heroSafe").textContent = "Left: " + fmt(left);
+        document.getElementById("paceBadge").textContent = "Pace: " + paceText;
+        renderGauge(pctLeft);
 
         document.getElementById("kpiInc").textContent = fmt(s.income);
         document.getElementById("kpiExp").textContent = fmt(s.expense);
@@ -608,13 +701,23 @@
           return '<div class="bar-item"><div class="bar-top"><span>' + b[0] + "</span><span>" + fmt(used) + " / " + fmt(b[1]) + '</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div></div>';
         }).join("");
 
+        // Curve mode buttons
+        var mode = state.curveMode || "expense";
+        document.querySelectorAll("#curveMode button").forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.mode === mode);
+        });
         var series = MONTHS.map(function (m) {
           var ms = statsFor(m[0]);
-          return { label: m[1], val: ms.expense };
+          var val = mode === "income" ? ms.income : mode === "savings" ? ms.savings : ms.expense;
+          return { label: m[1], val: val };
         });
-        renderAreaChart("areaChartHome", series, 132);
-        renderAreaChart("areaChartFull", series, 175);
-        document.getElementById("curveTotal").textContent = fmt(s.expense);
+        var modeTitle = mode === "income" ? "Income Curve" : mode === "savings" ? "Savings Curve" : "Spending Curve";
+        var modeTotal = mode === "income" ? s.income : mode === "savings" ? s.savings : s.expense;
+        document.getElementById("curveTitle").textContent = modeTitle;
+        document.getElementById("curveTotal").textContent = monthLabel(state.activeMonth) + " · " + fmt(modeTotal);
+        document.getElementById("homeCurveNote").textContent = monthLabel(state.activeMonth) + " · " + fmt(s.expense);
+        renderAreaChart("areaChartHome", MONTHS.map(function (m) { return { label: m[1], val: statsFor(m[0]).expense }; }), 136, activeIdx);
+        renderAreaChart("areaChartFull", series, 182, activeIdx);
         document.getElementById("donutTotal").textContent = fmt(s.expense);
 
         var catEntries = Object.keys(byCat).map(function (k) { return [k, byCat[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
@@ -647,17 +750,35 @@
 
         var savedSum = state.goals.reduce(function (sum, g) { return sum + g.saved; }, 0);
         document.getElementById("goalsTotal").textContent = fmt(savedSum);
+        document.getElementById("savingsChartTotal").textContent = fmt(savedSum);
+        renderSavingsBars("savingsBarsSvg", state.goals);
+        renderSavingsBars("goalsSvg", state.goals);
         document.getElementById("goalsList").innerHTML = state.goals.map(function (g) {
           var pct = Math.min(100, (g.saved / g.target) * 100);
-          return '<div class="bar-item"><div class="bar-top"><span><strong>' + g.name + '</strong> <span class="sub">· ' + g.due + "</span></span><span>" + pct.toFixed(0) + '%</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div><div class="goal-row"><input type="number" inputmode="decimal" min="1" placeholder="+ QAR" id="goal-in-' + g.id + '"/><button type="button" class="btn" data-goal="' + g.id + '">Add</button></div></div>';
+          return '<div class="bar-item"><div class="bar-top"><span><strong>' + g.name + '</strong> <span class="sub">· ' + fmt(g.saved) + " / " + fmt(g.target) + "</span></span><span>" + pct.toFixed(0) + '%</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="goal-row"><input type="number" inputmode="decimal" min="1" placeholder="+ QAR" id="goal-in-' + g.id + '"/><button type="button" class="btn" data-goal="' + g.id + '">Add</button></div>' +
+            '<label class="goal-check"><input type="checkbox" id="goal-deduct-' + g.id + '" checked/> Deduct from ' + monthLabel(state.activeMonth) + " balance</label></div>";
         }).join("");
         document.querySelectorAll("[data-goal]").forEach(function (b) {
           bindTap(b, function () {
-            var id = b.dataset.goal, inp = document.getElementById("goal-in-" + id);
+            var id = b.dataset.goal;
+            var inp = document.getElementById("goal-in-" + id);
+            var chk = document.getElementById("goal-deduct-" + id);
             var val = parseFloat(inp.value);
             if (!val || val <= 0) return;
             var g = state.goals.find(function (x) { return x.id === id; });
-            if (g) g.saved += val;
+            if (!g) return;
+            g.saved += val;
+            if (chk && chk.checked) {
+              state.txs.unshift({
+                id: Date.now(),
+                date: state.activeMonth + "-01",
+                desc: g.name + " transfer",
+                category: "Savings",
+                income: 0,
+                expense: val
+              });
+            }
             inp.value = "";
             saveState();
           });
@@ -665,7 +786,7 @@
 
         document.getElementById("historyList").innerHTML = MONTHS.map(function (m) {
           var ms = statsFor(m[0]);
-          return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:0.84rem;"><span>' + m[1] + " 2027</span><strong>" + fmt(ms.net) + "</strong></div>";
+          return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:0.84rem;font-variant-numeric:tabular-nums;"><span>' + m[1] + " 2027</span><strong>" + fmt(ms.net) + "</strong></div>";
         }).join("");
       }
 
@@ -679,8 +800,16 @@
         document.getElementById("addSheet").classList.add("open");
       }
 
+      // Reset stuck scroll/zoom after keyboard closes
+      document.addEventListener("focusout", function () {
+        setTimeout(function () { window.scrollTo(window.scrollX, window.scrollY); }, 80);
+      });
+
       document.querySelectorAll(".nav-btn").forEach(function (btn) {
         bindTap(btn, function () { state.activeTab = btn.dataset.tab; saveState(); });
+      });
+      document.querySelectorAll("#curveMode button").forEach(function (btn) {
+        bindTap(btn, function () { state.curveMode = btn.dataset.mode; saveState(); });
       });
       document.querySelectorAll(".chip").forEach(function (c) {
         bindTap(c, function () {
