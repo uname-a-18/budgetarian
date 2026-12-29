@@ -153,6 +153,17 @@
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .sec-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
     .sec-note { font-size: 0.75rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .sec-right { display: flex; align-items: center; gap: 8px; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
 
     .seg-mini {
       display: inline-flex;
@@ -170,10 +181,7 @@
       padding: 5px 10px;
       border-radius: 999px;
     }
-    .seg-mini button.active {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
+    .seg-mini button.active { background: var(--ink); color: #FFFFFF; }
 
     .bar-item { margin-bottom: 12px; }
     .bar-item:last-child { margin-bottom: 0; }
@@ -183,7 +191,6 @@
     .fill.soft { background: #6B7280; }
 
     .filters { display: flex; gap: 8px; }
-    /* 16px minimum stops iOS Safari auto-zoom on focus */
     input, select {
       width: 100%;
       background: var(--card-solid);
@@ -229,6 +236,22 @@
       accent-color: var(--ink);
     }
 
+    .limit-rows {
+      max-height: 46dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+    .limit-row {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 8px;
+      align-items: center;
+    }
+    .limit-name { font-size: 0.86rem; font-weight: 600; }
+
     .btn {
       background: var(--ink);
       color: #FFFFFF;
@@ -246,7 +269,6 @@
       border: 1px solid var(--line-strong);
     }
 
-    /* Centered floating brushed-metal dock */
     .bottom-dock {
       position: fixed;
       left: 14px;
@@ -400,7 +422,10 @@
       <section class="card">
         <div class="sec-head">
           <div class="sec-title">Budget Limits</div>
-          <div class="sec-note" id="catPct">0% used</div>
+          <div class="sec-right">
+            <span class="sec-note" id="catPct">0% used</span>
+            <button type="button" class="link-btn" id="openLimits">Edit Limits</button>
+          </div>
         </div>
         <div id="overviewBars"></div>
       </section>
@@ -497,6 +522,23 @@
     </form>
   </div>
 
+  <!-- MANUAL BUDGET LIMITS SHEET -->
+  <div class="sheet-backdrop" id="limitsSheet">
+    <form class="sheet" id="limitsForm">
+      <div class="sec-head" style="margin-bottom:0;">
+        <div class="sec-title">Edit Budget Limits</div>
+        <button type="button" class="pill-btn" id="closeLimits">Close</button>
+      </div>
+      <div class="sub">Adjust monthly QAR caps as your bills change. Set 0 to hide a limit bar.</div>
+      <div class="limit-rows" id="limitRows"></div>
+      <div class="goal-row" style="margin-top:0;">
+        <input id="newLimitCat" placeholder="New category name" />
+        <input id="newLimitAmt" type="number" inputmode="decimal" min="0" step="10" placeholder="QAR" style="max-width:110px;" />
+      </div>
+      <button type="submit" class="btn">Save Limits</button>
+    </form>
+  </div>
+
   <!-- BACKUP SHEET -->
   <div class="sheet-backdrop" id="toolsSheet">
     <div class="sheet">
@@ -525,7 +567,7 @@
         ["2027-09", "Sep"], ["2027-10", "Oct"], ["2027-11", "Nov"], ["2027-12", "Dec"]
       ];
       var INCOME_CATS = ["Salary", "Freelance / Side Income"];
-      var EXPENSE_CATS = [
+      var BASE_EXPENSE_CATS = [
         "Housing / Rent", "Utilities & Internet", "Groceries", "Dining Out",
         "Transportation", "Philippines", "Health & Fitness", "Entertainment",
         "Miscellaneous", "Savings"
@@ -585,6 +627,11 @@
         var m = MONTHS.find(function (x) { return x[0] === ym; });
         return (m ? m[1] : "Jan") + " 2027";
       };
+      function allExpenseCats() {
+        var extra = (state.budgets || []).map(function (b) { return b[0]; });
+        var merged = BASE_EXPENSE_CATS.concat(extra);
+        return merged.filter(function (c, i) { return merged.indexOf(c) === i; });
+      }
       function statsFor(ym) {
         var rows = state.txs.filter(function (t) { return String(t.date || "").indexOf(ym) === 0; });
         var income = rows.reduce(function (s, t) { return s + (Number(t.income) || 0); }, 0);
@@ -593,7 +640,7 @@
         return { rows: rows, income: income, expense: expense, savings: savings, net: income - expense };
       }
       function syncCats(selected) {
-        var list = formType === "income" ? INCOME_CATS : EXPENSE_CATS;
+        var list = formType === "income" ? INCOME_CATS : allExpenseCats();
         document.getElementById("txCategory").innerHTML = list.map(function (c) {
           return '<option value="' + c + '"' + (c === selected ? " selected" : "") + ">" + c + "</option>";
         }).join("");
@@ -623,7 +670,6 @@
           return { x: x, y: y, label: d.label, val: d.val };
         });
 
-        // Smooth cubic bezier curve so months don't look jagged
         var linePath = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
         for (var i = 0; i < pts.length - 1; i++) {
           var p0 = pts[i], p1 = pts[i + 1];
@@ -666,6 +712,22 @@
         }).join("");
       }
 
+      function openLimitsSheet() {
+        var cats = allExpenseCats();
+        var map = {};
+        (state.budgets || []).forEach(function (b) { map[b[0]] = Number(b[1]) || 0; });
+        document.getElementById("limitRows").innerHTML = cats.map(function (cat, idx) {
+          var val = Object.prototype.hasOwnProperty.call(map, cat) ? map[cat] : 0;
+          return '<div class="limit-row">' +
+            '<span class="limit-name">' + cat + "</span>" +
+            '<input type="number" inputmode="decimal" min="0" step="10" data-limit-cat="' + encodeURIComponent(cat) + '" id="lim-' + idx + '" value="' + val + '"/>' +
+            "</div>";
+        }).join("");
+        document.getElementById("newLimitCat").value = "";
+        document.getElementById("newLimitAmt").value = "";
+        document.getElementById("limitsSheet").classList.add("open");
+      }
+
       function render() {
         document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
         document.getElementById("view-" + state.activeTab).classList.add("active");
@@ -696,12 +758,13 @@
 
         var byCat = {};
         s.rows.forEach(function (t) { if (t.expense > 0) byCat[t.category] = (byCat[t.category] || 0) + t.expense; });
-        document.getElementById("overviewBars").innerHTML = state.budgets.map(function (b) {
-          var used = byCat[b[0]] || 0, pct = b[1] > 0 ? Math.min(100, (used / b[1]) * 100) : 0;
-          return '<div class="bar-item"><div class="bar-top"><span>' + b[0] + "</span><span>" + fmt(used) + " / " + fmt(b[1]) + '</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div></div>';
-        }).join("");
+        var visibleBudgets = state.budgets.filter(function (b) { return Number(b[1]) > 0 || (byCat[b[0]] || 0) > 0; });
+        document.getElementById("overviewBars").innerHTML = visibleBudgets.length ? visibleBudgets.map(function (b) {
+          var planned = Number(b[1]) || 0, used = byCat[b[0]] || 0;
+          var pct = planned > 0 ? Math.min(100, (used / planned) * 100) : 100;
+          return '<div class="bar-item"><div class="bar-top"><span>' + b[0] + "</span><span>" + fmt(used) + " / " + fmt(planned) + '</span></div><div class="track"><div class="fill" style="width:' + pct + '%"></div></div></div>';
+        }).join("") : '<div class="sub">No active limits. Tap Edit Limits to set caps.</div>';
 
-        // Curve mode buttons
         var mode = state.curveMode || "expense";
         document.querySelectorAll("#curveMode button").forEach(function (btn) {
           btn.classList.toggle("active", btn.dataset.mode === mode);
@@ -728,7 +791,7 @@
 
         var filterEl = document.getElementById("filterCat");
         var prev = filterEl.value;
-        filterEl.innerHTML = '<option value="">All</option>' + INCOME_CATS.concat(EXPENSE_CATS).map(function (c) {
+        filterEl.innerHTML = '<option value="">All</option>' + INCOME_CATS.concat(allExpenseCats()).map(function (c) {
           return "<option" + (c === prev ? " selected" : "") + ">" + c + "</option>";
         }).join("");
         var q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -800,7 +863,6 @@
         document.getElementById("addSheet").classList.add("open");
       }
 
-      // Reset stuck scroll/zoom after keyboard closes
       document.addEventListener("focusout", function () {
         setTimeout(function () { window.scrollTo(window.scrollX, window.scrollY); }, 80);
       });
@@ -819,6 +881,8 @@
       });
       bindTap(document.getElementById("openAdd"), function () { openAdd(null); });
       bindTap(document.getElementById("closeAdd"), function () { document.getElementById("addSheet").classList.remove("open"); });
+      bindTap(document.getElementById("openLimits"), openLimitsSheet);
+      bindTap(document.getElementById("closeLimits"), function () { document.getElementById("limitsSheet").classList.remove("open"); });
       bindTap(document.getElementById("openTools"), function () { document.getElementById("toolsSheet").classList.add("open"); });
       bindTap(document.getElementById("closeTools"), function () { document.getElementById("toolsSheet").classList.remove("open"); });
 
@@ -828,6 +892,26 @@
           document.querySelectorAll(".seg button").forEach(function (x) { x.classList.toggle("active", x.dataset.type === formType); });
           syncCats();
         });
+      });
+
+      document.getElementById("limitsForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nextBudgets = [];
+        document.querySelectorAll("#limitRows [data-limit-cat]").forEach(function (inp) {
+          var cat = decodeURIComponent(inp.getAttribute("data-limit-cat"));
+          var val = Math.max(0, parseFloat(inp.value) || 0);
+          nextBudgets.push([cat, val]);
+        });
+        var extraName = document.getElementById("newLimitCat").value.trim();
+        var extraAmt = Math.max(0, parseFloat(document.getElementById("newLimitAmt").value) || 0);
+        if (extraName) {
+          var existingIdx = nextBudgets.findIndex(function (b) { return b[0].toLowerCase() === extraName.toLowerCase(); });
+          if (existingIdx >= 0) nextBudgets[existingIdx][1] = extraAmt;
+          else nextBudgets.push([extraName, extraAmt]);
+        }
+        state.budgets = nextBudgets;
+        document.getElementById("limitsSheet").classList.remove("open");
+        saveState();
       });
 
       document.getElementById("txForm").addEventListener("submit", function (e) {
