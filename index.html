@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#F4F4F6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Budgetarian '27" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>Budgetarian '27</title>
   <style>
     :root {
@@ -516,6 +518,7 @@
       </div>
       <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Amount (QAR)" required />
       <select id="txCategory" required></select>
+      <select id="txGoal" style="display:none;"></select>
       <input id="txDesc" placeholder="Description" required />
       <input id="txDate" type="date" required />
       <button type="submit" class="btn">Save Entry</button>
@@ -546,7 +549,7 @@
         <div class="sec-title">Backup &amp; Export</div>
         <button type="button" class="pill-btn" id="closeTools">Done</button>
       </div>
-      <div class="sub">Data is saved privately in this browser's localStorage.</div>
+      <div class="sub">Safari tabs and Home Screen icons do not auto-sync—use Backup JSON to transfer.</div>
       <div class="sheet-actions">
         <button type="button" class="btn chrome" id="exportCsv">Month CSV</button>
         <button type="button" class="btn chrome" id="exportJson">Backup JSON</button>
@@ -632,6 +635,18 @@
         var merged = BASE_EXPENSE_CATS.concat(extra);
         return merged.filter(function (c, i) { return merged.indexOf(c) === i; });
       }
+      function syncGoalSelect() {
+        var cat = document.getElementById("txCategory").value;
+        var goalSel = document.getElementById("txGoal");
+        if (formType === "expense" && cat === "Savings" && state.goals.length) {
+          goalSel.innerHTML = state.goals.map(function (g) {
+            return '<option value="' + g.id + '">Goal: ' + g.name + "</option>";
+          }).join("");
+          goalSel.style.display = "block";
+        } else {
+          goalSel.style.display = "none";
+        }
+      }
       function statsFor(ym) {
         var rows = state.txs.filter(function (t) { return String(t.date || "").indexOf(ym) === 0; });
         var income = rows.reduce(function (s, t) { return s + (Number(t.income) || 0); }, 0);
@@ -644,6 +659,7 @@
         document.getElementById("txCategory").innerHTML = list.map(function (c) {
           return '<option value="' + c + '"' + (c === selected ? " selected" : "") + ">" + c + "</option>";
         }).join("");
+        syncGoalSelect();
       }
 
       function renderGauge(pctLeft) {
@@ -806,6 +822,11 @@
         document.querySelectorAll(".del-btn").forEach(function (b) {
           bindTap(b, function () {
             var id = Number(b.dataset.del);
+            var targetTx = state.txs.find(function (t) { return t.id === id; });
+            if (targetTx && targetTx.category === "Savings" && targetTx.goalId && targetTx.expense > 0) {
+              var g = state.goals.find(function (x) { return x.id === targetTx.goalId; });
+              if (g) g.saved = Math.max(0, Number(g.saved || 0) - Number(targetTx.expense || 0));
+            }
             state.txs = state.txs.filter(function (t) { return t.id !== id; });
             saveState();
           });
@@ -838,6 +859,7 @@
                 date: state.activeMonth + "-01",
                 desc: g.name + " transfer",
                 category: "Savings",
+                goalId: g.id,
                 income: 0,
                 expense: val
               });
@@ -886,6 +908,8 @@
       bindTap(document.getElementById("openTools"), function () { document.getElementById("toolsSheet").classList.add("open"); });
       bindTap(document.getElementById("closeTools"), function () { document.getElementById("toolsSheet").classList.remove("open"); });
 
+      document.getElementById("txCategory").addEventListener("change", syncGoalSelect);
+
       document.querySelectorAll(".seg button").forEach(function (b) {
         bindTap(b, function () {
           formType = b.dataset.type;
@@ -920,9 +944,15 @@
         var cat = document.getElementById("txCategory").value;
         var desc = document.getElementById("txDesc").value.trim();
         var date = document.getElementById("txDate").value;
+        var goalId = (formType === "expense" && cat === "Savings") ? document.getElementById("txGoal").value : null;
         if (!amt || !desc || !date) return;
+        if (goalId) {
+          var g = state.goals.find(function (x) { return x.id === goalId; });
+          if (g) g.saved += amt;
+        }
         state.txs.unshift({
           id: Date.now(), date: date, desc: desc, category: cat,
+          goalId: goalId || null,
           income: formType === "income" ? amt : 0,
           expense: formType === "expense" ? amt : 0
         });
